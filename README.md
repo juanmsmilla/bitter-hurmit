@@ -1,7 +1,7 @@
 # bitter-hurmit
 
 [Hurmit Nerd Font](https://github.com/ryanoasis/nerd-fonts) (Hermit, patched by
-Nerd Fonts) with the lowercase `l` replaced by the one from Liberation Mono.
+Nerd Fonts) with a deep-fork `Y`, a deep-valley `M`, Cascadia Code’s `?` and Liberation Mono’s lowercase `l`.
 
 ![before and after](preview.png)
 
@@ -21,9 +21,9 @@ raw:
 - centered in Hermit's 618-unit monospace cell,
 - italic faces sheared to Hermit's 10° slant.
 
-Only the `l` glyph is changed. All Nerd Font icons, metrics and other glyphs
-are untouched. Regular, Bold, Italic and Bold Italic are patched; Light and
-Light Italic keep the original `l` and are not shipped.
+The four changes apply to Regular, Bold, Italic and Bold Italic. All advance
+widths, Nerd Font icons and other glyphs are unchanged. Light and Light Italic
+are not shipped.
 
 The family is renamed **Hurmit Nerd Font Custom** so it can live next to the
 packaged Hurmit Nerd Font and so no OFL reserved font name is used.
@@ -59,7 +59,7 @@ python scripts/patch_hurmit.py --out fonts
 ```
 
 The script reads the packaged originals from `/usr/share/fonts`, imports
-Liberation Mono's `l`, and writes the renamed family to `--out`.
+Liberation Mono's `l`, applies the embedded `Y`, `M` and `?` outlines, and writes the renamed family to `--out`.
 
 ## License
 

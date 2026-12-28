@@ -11,7 +11,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.qu2cuPen import Qu2CuPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 
@@ -33,33 +33,21 @@ STYLES = {
 }
 
 
-# Cascadia Code [wght] from google/fonts, question at weights 400 and 700.
-# Join the two parts of the hook along their shared edge before conversion.
-QUESTION = {
+# Round question mark hooks in Hermit's 618-unit cell.
+QUESTION_HOOK = {
     False: (
-        "M460 456V552 Q460 651 501 726.5 Q542 802 624 854 "
-        "Q705 904 745.5 963.5 Q786 1023 786 1092 Q786 1167 736 1208.5 "
-        "Q686 1250 594 1250 Q500 1250 409 1203 Q318 1156 254 1078 "
-        "L116 1221 Q186 1320 315.5 1380 Q445 1440 596 1440 "
-        "Q791 1440 898.5 1351.5 Q1006 1263 1006 1102 Q1006 991 950.5 900 "
-        "Q895 809 784 738 Q720 696 688 646.5 Q656 597 656 538 V456 Z "
-        "M562 -20 Q501 -20 457.5 23.5 Q414 67 414 128 Q414 190 457.5 233 "
-        "Q501 276 562 276 Q624 276 667 233 Q710 190 710 128 "
-        "Q710 67 667 23.5 Q624 -20 562 -20 Z"
+        "M254 190H364V244C364 348 575 358 575 548"
+        "C575 684 471 765 311 765C156 765 49 676 44 546"
+        "H158C165 621 224 664 310 664C401 664 459 620 459 548"
+        "C459 419 254 408 254 251Z"
     ),
     True: (
-        "M427 489V573 Q427 676 475.5 748.5 Q524 821 624 887 "
-        "Q678 922 707 968.5 Q736 1015 736 1067 Q736 1125 695 1156.5 "
-        "Q654 1188 577 1188 Q483 1188 392 1141 Q301 1094 237 1016 "
-        "L91 1204 Q165 1311 301 1375.5 Q437 1440 596 1440 "
-        "Q799 1440 911 1351.5 Q1023 1263 1023 1102 Q1023 981 963.5 881.5 "
-        "Q904 782 784 705 Q735 673 712 630.5 Q689 588 689 526 V489 Z "
-        "M562 -20 Q486 -20 433 33.5 Q380 87 380 162 Q380 238 433 291 "
-        "Q486 344 562 344 Q638 344 691 291 Q744 238 744 162 "
-        "Q744 87 691 33.5 Q638 -20 562 -20 Z"
+        "M234 200H384V244C384 332 591 347 591 548"
+        "C591 684 484 765 310 765C148 765 34 680 27 546"
+        "H180C185 603 233 637 310 637C387 637 438 605 438 548"
+        "C438 438 234 418 234 251Z"
     ),
 }
-
 
 def patch_shapes(dst, bold, shear):
     top = dst["CFF "].cff.topDictIndex[0]
@@ -72,16 +60,19 @@ def patch_shapes(dst, bold, shear):
         y = "M264 0 H354 V260 L589 750 H489 L309 374 L129 750 H29 L264 260 Z"
         m = "M34 0 H124 V538 L268 202 H350 L494 538 V0 H584 V750 H470 L309 324 L148 750 H34 Z"
 
-    for name, path in (("Y", y), ("M", m), ("question", QUESTION[bold])):
+    # Match the offset of Hermit's italic stems at the baseline.
+    matrix = (1, 0, shear, 1, -44 if shear else 0, 0)
+    exclam = SVGPathPen(None)
+    dst.getGlyphSet()["exclam"].draw(exclam)
+    # The final contour is the native dot, already placed for this style.
+    dot = "M" + exclam.getCommands().rsplit("M", 1)[-1]
+
+    for name, path in (("Y", y), ("M", m), ("question", QUESTION_HOOK[bold])):
         cell = dst["hmtx"][name][0]
-        scale = 750 / 1420 if name == "question" else 1
-        center = 562 if name == "question" else cell / 2
-        # Match the offset of Hermit's italic stems at the baseline.
-        dx = cell / 2 - center * scale - (44 if shear else 0)
-        matrix = (scale, 0, shear * scale, scale, dx, 0)
         pen = T2CharStringPen(cell, None)
-        outline = ReverseContourPen(pen) if name == "question" else pen
-        parse_path(path, TransformPen(Qu2CuPen(outline, max_err=0.5, all_cubic=True), matrix))
+        parse_path(path, TransformPen(pen, matrix))
+        if name == "question":
+            parse_path(dot, pen)
         char = pen.getCharString(private=top.Private)
         top.CharStrings[name] = char
         dst["hmtx"][name] = (cell, round(char.calcBounds(None)[0]))

@@ -12,9 +12,6 @@ patched by the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) project.
   <https://github.com/liberationfonts/liberation-fonts>.
   SIL Open Font License 1.1, with Reserved Font Names "Arimo", "Tinos",
   "Cousine" and "Liberation".
-- **Cascadia Code** question mark — copyright (c) 2019 - Present, Microsoft Corporation,
-  <https://github.com/microsoft/cascadia-code>. SIL Open Font License 1.1,
-  with Reserved Font Name Cascadia Code.
 
 ## Modifications
 
@@ -25,8 +22,8 @@ patched by the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) project.
   collide with the packaged Hurmit Nerd Font and does not use a reserved
   font name.
 - The capitals `Y` and `M` were redrawn with a deeper fork and valley.
-- The question mark uses Cascadia Code outlines at weights 400 and 700,
-  scaled to cap height, centered and sheared for the italic faces.
+- The question mark was redrawn with a rounded hook and the dot from
+  Hermit’s exclamation mark.
 - All advance widths and all other glyphs are unchanged.
 
 The result remains licensed under the SIL Open Font License 1.1. See

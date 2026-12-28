@@ -1,7 +1,8 @@
 # bitter-hurmit
 
 [Hurmit Nerd Font](https://github.com/ryanoasis/nerd-fonts) (Hermit, patched by
-Nerd Fonts) with a deep-fork `Y`, a deep-valley `M`, Cascadia Code’s `?` and Liberation Mono’s lowercase `l`.
+Nerd Fonts) with a deep-fork `Y`, a deep-valley `M`, a rounded `?` and
+Liberation Mono’s lowercase `l`.
 
 ![before and after](preview.png)
 
@@ -20,6 +21,9 @@ raw:
 - matched stem weight (Liberation's 180/2048 ≈ Hermit's 90/1000),
 - centered in Hermit's 618-unit monospace cell,
 - italic faces sheared to Hermit's 10° slant.
+
+The question mark has a broad, rounded hook and shares the dot of the
+exclamation mark.
 
 The four changes apply to Regular, Bold, Italic and Bold Italic. All advance
 widths, Nerd Font icons and other glyphs are unchanged. Light and Light Italic
